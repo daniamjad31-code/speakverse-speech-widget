@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Speakverse Speech Input</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+    #output {
+        width: 90%;
+        height: 120px;
+        margin: 20px auto;
+        padding: 15px;
+        font-size: 18px;
+        border-radius: 10px;
+        border: 2px solid #333;
+        background: white;
+    }
+    #micBtn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 15px 25px;
+        border-radius: 50px;
+        font-size: 20px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+    #micBtn.recording {
+        background: red;
+    }
+</style>
+</head>
+<body>
+
+<h2>🎤 Speak Into the Microphone</h2>
+<p>Click the button and start speaking.</p>
+
+<button id="micBtn">🎙 Start Speaking</button>
+
+<textarea id="output" placeholder="Your speech will appear here..."></textarea>
+
+<script>
+    const micBtn = document.getElementById("micBtn");
+    const output = document.getElementById("output");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+
+    let isRecording = false;
+
+    micBtn.onclick = () => {
+        if (!isRecording) {
+            recognition.start();
+            micBtn.textContent = "🛑 Stop Speaking";
+            micBtn.classList.add("recording");
+            isRecording = true;
+        } else {
+            recognition.stop();
+            micBtn.textContent = "🎙 Start Speaking";
+            micBtn.classList.remove("recording");
+            isRecording = false;
+        }
+    };
+
+    recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        output.value = transcript;
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+    };
+</script>
+
+</body>
+</html>
